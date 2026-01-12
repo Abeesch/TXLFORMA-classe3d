@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="description" content="Visite virtuelle 3D immersive - TXL FORMA" />
+  <title>Visite virtuelle 3D - TXL FORMA</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0A'/%3E%3Cpath d='M18 22h28v6H18zm0 12h28v6H18z' fill='%23667eea'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/models/salle.glb" as="fetch" crossorigin="anonymous" />
+
+  <!-- model-viewer -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.4.0/dist/model-viewer.min.js"></script>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Overlay d’accueil -->
+  <div class="welcome" id="welcomeOverlay" aria-hidden="false">
+    <div class="welcome__card">
+      <div class="welcome__badge">TXL FORMA</div>
+      <h1 class="welcome__title">Visite virtuelle 3D</h1>
+      <p class="welcome__text">
+        Explore une salle de classe en 3D avec une navigation fluide et une interface moderne.
+        <span class="welcome__sub">Astuce : molette = zoom • clic gauche = tourner • clic droit = déplacer</span>
+      </p>
+
+      <div class="welcome__actions">
+        <button class="btn btn--primary" id="startBtn" type="button">
+          <span class="btn__icon">▶</span> Commencer la visite
+        </button>
+        <button class="btn btn--ghost" id="skipBtn" type="button">
+          Passer
+        </button>
+      </div>
+
+      <div class="welcome__tips">
+        <div class="tip">
+          <div class="tip__icon">🖱️</div>
+          <div class="tip__title">Navigation</div>
+          <div class="tip__text">Clic gauche + glisser</div>
+        </div>
+        <div class="tip">
+          <div class="tip__icon">🔍</div>
+          <div class="tip__title">Zoom</div>
+          <div class="tip__text">Molette / pincement</div>
+        </div>
+        <div class="tip">
+          <div class="tip__icon">↔️</div>
+          <div class="tip__title">Déplacement</div>
+          <div class="tip__text">Clic droit + glisser</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="header__left">
+      <div class="logo" aria-label="TXL FORMA">
+        <div class="logo__icon">📚</div>
+        <div class="logo__text">FORMA TXL</div>
+      </div>
+      <div class="header__meta">Visite virtuelle 3D</div>
+    </div>
+
+    <nav class="nav" aria-label="Navigation">
+      <a class="nav__link" href="#experience">Expérience</a>
+      <a class="nav__link" href="#highlights">Points forts</a>
+      <a class="nav__link" href="#contact">Contact</a>
+      <button class="nav__btn" id="toggleInfoBtn" type="button" aria-expanded="true" aria-controls="infoPanel">
+        ℹ️ Infos
+      </button>
+    </nav>
+  </header>
+
+  <!-- Expérience 3D -->
+  <main>
+    <section class="experience" id="experience" aria-label="Expérience 3D">
+      <div class="experience__bg"></div>
+
+      <!-- Info panel -->
+      <aside class="info" id="infoPanel" aria-label="Informations">
+        <div class="info__head">
+          <div class="info__title">Informations</div>
+          <button class="icon-btn" id="closeInfoBtn" type="button" aria-label="Fermer le panneau">
+            ✕
+          </button>
+        </div>
+
+        <div class="info__item">
+          <div class="info__label">Mode de vue</div>
+          <div class="info__value" id="viewMode">Navigation libre</div>
+        </div>
+
+        <div class="info__item">
+          <div class="info__label">Rotation automatique</div>
+          <div class="info__value" id="rotationStatus">Activée</div>
+        </div>
+
+        <div class="info__item">
+          <div class="info__label">Statut</div>
+          <div class="info__value" id="loadStatus">Chargement…</div>
+        </div>
+
+        <div class="info__hint">
+          <strong>Conseil</strong>
+          <span>Appuie sur <kbd>H</kbd> pour afficher/masquer l’aide.</span>
+        </div>
+      </aside>
+
+      <!-- Viewer -->
+      <div class="viewer" aria-label="Visualiseur 3D">
+      <model-viewer
+  id="viewer"
+  src="assets/models/salle.glb"
+  alt="Salle de classe 3D"
+  camera-controls
+  touch-action="pan-y"
+  interaction-prompt="auto"
+  loading="eager"
+  reveal="auto"
+  environment-image="neutral"
+  exposure="1.15"
+  shadow-intensity="0.0"
+  auto-rotate
+  auto-rotate-delay="2500"
+  rotation-per-second="15deg"
+  camera-orbit="0deg 100deg 4m"
+  min-camera-orbit="-Infinity 30deg 1.2m"
+  max-camera-orbit="Infinity 120deg 10m"
+  camera-target="0m 2.0m 0m"
+  field-of-view="60deg"
+  zoom-sensitivity="0.5"
+  ar
+  ar-modes="webxr scene-viewer quick-look"
+>
+  <!-- Barre de progression -->
+  <div class="progress" slot="progress-bar" aria-label="Chargement du modèle">
+    <div class="progress__bar" id="progressBar"></div>
+  </div>
+</model-viewer>
+
+        <!-- Overlay erreur -->
+        <div class="viewer__error" id="errorBox" role="alert" aria-live="polite">
+          <div class="viewer__errorCard">
+            <div class="viewer__errorTitle">Impossible de charger la scène 3D</div>
+            <div class="viewer__errorText">
+              Vérifie que le fichier existe :
+              <code>assets/models/salle.glb</code>
+              <br />
+              et ouvre la console (F12 → Console/Network) pour voir l’erreur exacte.
+            </div>
+            <button class="btn btn--ghost" id="retryBtn" type="button">Réessayer</button>
+          </div>
+        </div>
+
+        <!-- Aide (toggle) -->
+        <div class="help" id="helpOverlay" aria-hidden="true">
+          <div class="help__card">
+            <div class="help__title">Contrôles</div>
+            <ul class="help__list">
+              <li><strong>Tourner</strong> : clic gauche + glisser</li>
+              <li><strong>Zoom</strong> : molette / pincement</li>
+              <li><strong>Déplacer</strong> : clic droit + glisser</li>
+              <li><strong>Reset</strong> : bouton 🎯</li>
+              <li><strong>Aide</strong> : touche <kbd>H</kbd></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control pill -->
+      <div class="controls" role="region" aria-label="Contrôles">
+        <button class="chip chip--active" id="btnRotation" type="button">
+          <span class="chip__icon">🔄</span> Rotation
+        </button>
+
+        <button class="chip" id="btnReset" type="button">
+          <span class="chip__icon">🎯</span> Réinitialiser
+        </button>
+
+        <div class="chip-select">
+          <button class="chip" id="btnViews" type="button" aria-haspopup="menu" aria-expanded="false">
+            <span class="chip__icon">🧭</span> Vues
+          </button>
+          <div class="menu" id="viewsMenu" role="menu" aria-label="Choisir une vue">
+            <button class="menu__item" role="menuitem" data-view="default">Vue par défaut</button>
+            <button class="menu__item" role="menuitem" data-view="front">Vue rapprochée</button>
+            <button class="menu__item" role="menuitem" data-view="wide">Vue large</button>
+            <button class="menu__item" role="menuitem" data-view="top">Vue haute</button>
+          </div>
+        </div>
+
+        <button class="chip" id="btnFullscreen" type="button">
+          <span class="chip__icon">⛶</span> Plein écran
+        </button>
+
+        <button class="chip" id="btnHelp" type="button">
+          <span class="chip__icon">❓</span> Aide
+        </button>
+      </div>
+
+      <div class="scrollHint" aria-hidden="true">
+        <span class="scrollHint__dot"></span>
+        <span>Fais défiler pour découvrir</span>
+      </div>
+    </section>
+
+    <!-- Contenu “site” crédible -->
+    <section class="section" id="highlights" aria-label="Points forts">
+      <div class="wrap">
+        <h2 class="section__title">Une expérience immersive, pensée pour la formation</h2>
+        <p class="section__lead">
+          La 3D est au centre, et l’interface reste légère : transitions fluides, contrôles clairs, rendu moderne.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <div class="card__icon">✨</div>
+            <h3 class="card__title">Design moderne</h3>
+            <p class="card__text">Une direction artistique jeune, éducative, avec un style premium et sobre.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon">🧠</div>
+            <h3 class="card__title">Navigation intuitive</h3>
+            <p class="card__text">Rotation, zoom, déplacement et vues rapides pour guider l’exploration.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon">⚡</div>
+            <h3 class="card__title">Performance</h3>
+            <p class="card__text">Aucune lourdeur inutile : uniquement du HTML/CSS/JS + model-viewer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="contact" aria-label="Contact">
+      <div class="wrap">
+        <h2 class="section__title">Contact</h2>
+        <p class="section__lead">Tu peux remplacer ce bloc par ton vrai formulaire / email / réseaux.</p>
+
+        <div class="contact">
+          <div class="contact__card">
+            <div class="contact__row">
+              <div class="contact__label">Email</div>
+              <div class="contact__value">contact@txlforma.fr</div>
+            </div>
+            <div class="contact__row">
+              <div class="contact__label">Téléphone</div>
+              <div class="contact__value">+33 6 00 00 00 00</div>
+            </div>
+            <div class="contact__row">
+              <div class="contact__label">Localisation</div>
+              <div class="contact__value">France</div>
+            </div>
+          </div>
+
+          <div class="contact__cta">
+            <div class="contact__ctaTitle">Envie d’une version encore plus “wow” ?</div>
+            <div class="contact__ctaText">
+              On peut ajouter des “hotspots” (points cliquables) dans la salle, une visite guidée,
+              ou une page programme/formation.
+            </div>
+            <a class="btn btn--primary" href="#experience">Revenir à la 3D</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap footer__wrap">
+        <div>© <span id="year"></span> FORMA TXL</div>
+        <div class="footer__muted">Expérience 3D • Moderne • Responsive</div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
